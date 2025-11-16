@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifa - Selecciona tu número</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+        .number {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: white;
+        }
+        .number.selected {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        .number.taken {
+            background-color: #f44336;
+            color: white;
+            cursor: not-allowed;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .confirmation {
+            background-color: #dff0d8;
+            border: 1px solid #d6e9c6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        .participants-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .participants-table th, .participants-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .participants-table th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RIFA - SELECCIONA TU NÚMERO</h1>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="switchTab(0)">Seleccionar Número</div>
+            <div class="tab" onclick="switchTab(1)">Registro de Datos</div>
+            <div class="tab" onclick="switchTab(2)">Lista de Participantes</div>
+        </div>
+        
+        <!-- Pestaña 1: Selección de números -->
+        <div class="tab-content active" id="tab1">
+            <h2>Selecciona tu número de la rifa (1-100)</h2>
+            <p>Haz clic en un número disponible para seleccionarlo.</p>
+            
+            <div class="number-grid" id="numberGrid">
+                <!-- Los números se generarán con JavaScript -->
+            </div>
+            
+            <div class="form-group">
+                <label for="selectedNumberDisplay">Número seleccionado:</label>
+                <input type="text" id="selectedNumberDisplay" readonly>
+            </div>
+            
+            <button onclick="goToRegistration()">Continuar al Registro</button>
+        </div>
+        
+        <!-- Pestaña 2: Registro de datos -->
+        <div class="tab-content" id="tab2">
+            <h2>Completa tus datos</h2>
+            
+            <div class="form-group">
+                <label for="participantName">Nombre completo:</label>
+                <input type="text" id="participantName" placeholder="Ingresa tu nombre completo">
+            </div>
+            
+            <div class="form-group">
+                <label for="participantEmail">Correo electrónico:</label>
+                <input type="email" id="participantEmail" placeholder="Ingresa tu correo electrónico">
+            </div>
+            
+            <div class="form-group">
+                <label for="participantPhone">Teléfono:</label>
+                <input type="tel" id="participantPhone" placeholder="Ingresa tu número de teléfono">
+            </div>
+            
+            <div class="form-group">
+                <label for="participantNumber">Número de rifa seleccionado:</label>
+                <input type="text" id="participantNumber" readonly>
+            </div>
+            
+            <button onclick="registerParticipant()">Confirmar Participación</button>
+            
+            <div class="confirmation" id="confirmationMessage">
+                ¡Gracias por participar! Tu número <span id="confirmedNumber"></span> ha sido registrado correctamente.
+            </div>
+        </div>
+        
+        <!-- Pestaña 3: Lista de participantes -->
+        <div class="tab-content" id="tab3">
+            <h2>Lista de Participantes</h2>
+            <p>Esta es la lista actual de participantes y sus números asignados:</p>
+            
+            <table class="participants-table">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                    </tr>
+                </thead>
+                <tbody id="participantsList">
+                    <!-- Los participantes se cargarán aquí -->
+                </tbody>
+            </table>
+            
+            <button onclick="exportToExcel()">Exportar a Excel</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let selectedNumber = null;
+        let participants = JSON.parse(localStorage.getItem('rifaParticipants')) || [];
+        
+        // Inicializar la cuadrícula de números
+        function initializeNumberGrid() {
+            const numberGrid = document.getElementById('numberGrid');
+            numberGrid.innerHTML = '';
+            
+            for (let i = 1; i <= 100; i++) {
+                const numberElement = document.createElement('div');
+                numberElement.className = 'number';
+                numberElement.textContent = i;
+                numberElement.dataset.number = i;
+                
+                // Verificar si el número ya está tomado
+                const isTaken = participants.some(p => p.number === i);
+                if (isTaken) {
+                    numberElement.classList.add('taken');
+                } else {
+                    numberElement.addEventListener('click', () => selectNumber(i));
+                }
+                
+                numberGrid.appendChild(numberElement);
+            }
+        }
+        
+        // Seleccionar un número
+        function selectNumber(number) {
+            selectedNumber = number;
+            document.getElementById('selectedNumberDisplay').value = number;
+            
+            // Actualizar la visualización de números seleccionados
+            const allNumbers = document.querySelectorAll('.number');
+            allNumbers.forEach(num => {
+                num.classList.remove('selected');
+                if (parseInt(num.dataset.number) === number) {
+                    num.classList.add('selected');
+                }
+            });
+        }
+        
+        // Cambiar entre pestañas
+        function switchTab(tabIndex) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(`tab${tabIndex + 1}`).classList.add('active');
+            
+            // Actualizar las pestañas activas
+            document.querySelectorAll('.tab').forEach((tab, index) => {
+                if (index === tabIndex) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Si estamos en la pestaña de lista de participantes, actualizarla
+            if (tabIndex === 2) {
+                updateParticipantsList();
+            }
+        }
+        
+        // Ir al registro después de seleccionar un número
+        function goToRegistration() {
+            if (!selectedNumber) {
+                alert('Por favor, selecciona un número antes de continuar.');
+                return;
+            }
+            
+            document.getElementById('participantNumber').value = selectedNumber;
+            switchTab(1);
+        }
+        
+        // Registrar participante
+        function registerParticipant() {
+            const name = document.getElementById('participantName').value.trim();
+            const email = document.getElementById('participantEmail').value.trim();
+            const phone = document.getElementById('participantPhone').value.trim();
+            
+            if (!name || !email || !phone) {
+                alert('Por favor, completa todos los campos.');
+                return;
+            }
+            
+            // Verificar si el número ya fue tomado mientras el usuario completaba el formulario
+            const isNumberTaken = participants.some(p => p.number === selectedNumber);
+            if (isNumberTaken) {
+                alert('Lo sentimos, ese número ya ha sido seleccionado por otra persona. Por favor, elige otro número.');
+                switchTab(0);
+                initializeNumberGrid();
+                selectedNumber = null;
+                document.getElementById('selectedNumberDisplay').value = '';
+                return;
+            }
+            
+            // Agregar participante
+            participants.push({
+                number: selectedNumber,
+                name: name,
+                email: email,
+                phone: phone,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Guardar en localStorage
+            localStorage.setItem('rifaParticipants', JSON.stringify(participants));
+            
+            // Mostrar confirmación
+            document.getElementById('confirmedNumber').textContent = selectedNumber;
+            document.getElementById('confirmationMessage').style.display = 'block';
+            
+            // Limpiar formulario
+            document.getElementById('participantName').value = '';
+            document.getElementById('participantEmail').value = '';
+            document.getElementById('participantPhone').value = '';
+            document.getElementById('participantNumber').value = '';
+            
+            // Actualizar la cuadrícula de números
+            initializeNumberGrid();
+            
+            // Reiniciar selección
+            selectedNumber = null;
+        }
+        
+        // Actualizar lista de participantes
+        function updateParticipantsList() {
+            const participantsList = document.getElementById('participantsList');
+            participantsList.innerHTML = '';
+            
+            if (participants.length === 0) {
+                participantsList.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay participantes registrados aún.</td></tr>';
+                return;
+            }
+            
+            // Ordenar participantes por número
+            const sortedParticipants = [...participants].sort((a, b) => a.number - b.number);
+            
+            sortedParticipants.forEach(participant => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${participant.number}</td>
+                    <td>${participant.name}</td>
+                    <td>${participant.email}</td>
+                    <td>${participant.phone}</td>
+                `;
+                participantsList.appendChild(row);
+            });
+        }
+        
+        // Exportar a Excel
+        function exportToExcel() {
+            if (participants.length === 0) {
+                alert('No hay datos para exportar.');
+                return;
+            }
+            
+            // Crear contenido CSV
+            let csvContent = "Número,Nombre,Email,Teléfono,Fecha de Registro\n";
+            
+            // Ordenar participantes por número
+            const sortedParticipants = [...participants].sort((a, b) => a.number - b.number);
+            
+            sortedParticipants.forEach(participant => {
+                const date = new Date(participant.timestamp).toLocaleDateString('es-ES');
+                csvContent += `${participant.number},"${participant.name}","${participant.email}","${participant.phone}","${date}"\n`;
+            });
+            
+            // Crear y descargar archivo
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'lista_participantes_rifa.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Inicializar la aplicación cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNumberGrid();
+            updateParticipantsList();
+        });
+    </script>
+</body>
+</html>
